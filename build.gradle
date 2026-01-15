@@ -1,0 +1,47 @@
+plugins {
+    id 'java'
+    // Plugin de Serenity (éste SÍ existe)
+    id 'net.serenity-bdd.serenity-gradle-plugin' version '5.1.0'
+}
+
+group = 'org.example'
+version = '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    // Versión de las librerías Serenity (core, cucumber, junit)
+    serenityVersion = '4.1.17'
+}
+
+dependencies {
+    // Serenity core + JUnit
+    testImplementation "net.serenity-bdd:serenity-core:${serenityVersion}"
+    testImplementation "net.serenity-bdd:serenity-junit:${serenityVersion}"
+
+    // Integración Serenity + Cucumber
+    testImplementation "net.serenity-bdd:serenity-cucumber:${serenityVersion}"
+
+    // Selenium
+    testImplementation 'org.seleniumhq.selenium:selenium-java:4.23.0'
+
+    // WebDriverManager
+    testImplementation 'io.github.bonigarcia:webdrivermanager:5.9.2'
+
+    // JUnit 4 requerido por Cucumber
+    testImplementation 'junit:junit:4.13.2'
+}
+
+tasks.test {
+    useJUnit()           // importantísimo para Cucumber + Serenity
+    // (opcional) pasar tags por línea de comandos
+    systemProperty "cucumber.filter.tags", System.getProperty("cucumber.filter.tags")
+    finalizedBy 'aggregate'
+}
+
+// Opcional pero recomendable: que después de test se genere el reporte Serenity
+tasks.register('uiTests') {
+    dependsOn 'clean', 'test', 'aggregate'
+}
